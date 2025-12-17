@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Google MindMirror</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f4f8;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+.app {
+  width: 360px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  overflow: hidden;
+}
+.header {
+  background: #1a73e8;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+.screen {
+  padding: 20px;
+}
+.question {
+  margin-bottom: 15px;
+}
+select {
+  width: 100%;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+  margin-top: 5px;
+}
+button {
+  width: 100%;
+  padding: 12px;
+  background: #1a73e8;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  margin-top: 10px;
+  cursor: pointer;
+}
+.result, .advice {
+  background: #f8f9fa;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 15px;
+  display: none;
+}
+.quote {
+  text-align: center;
+  margin-top: 20px;
+  font-style: italic;
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+  <div class="header">
+    <h2>Google MindMirror</h2>
+    <p>Understand your mind</p>
+  </div>
+
+  <div class="screen">
+    <div class="question">
+      <b>How do you feel today?</b><br>
+      <select id="mood">
+        <option value="">Select Mood</option>
+        <option value="happy">😄 Happy</option>
+        <option value="good">😊 Good</option>
+        <option value="neutral">😐 Neutral</option>
+        <option value="sad">😟 Sad</option>
+        <option value="tired">😫 Tired</option>
+      </select>
+    </div>
+
+    <div class="question">
+      <b>How many hours did you sleep?</b><br>
+      <select id="sleep">
+        <option value="">Select Hours</option>
+        <option value="3">3h</option>
+        <option value="5">5h</option>
+        <option value="7">7h</option>
+        <option value="9">9h</option>
+      </select>
+    </div>
+
+    <div class="question">
+      <b>How focused are you now?</b><br>
+      <select id="focus">
+        <option value="">Select Focus</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+    </div>
+
+    <button id="analyzeBtn">Analyze My Mind</button>
+
+    <div class="result" id="resultDiv"></div>
+    <div class="advice" id="adviceDiv"></div>
+    <div class="quote" id="quoteDiv">“You’re not weak. You’re human.”</div>
+  </div>
+</div>
+
+<script>
+const analyzeBtn = document.getElementById("analyzeBtn");
+const resultDiv = document.getElementById("resultDiv");
+const adviceDiv = document.getElementById("adviceDiv");
+const quoteDiv = document.getElementById("quoteDiv");
+
+// نصائح حسب المزاج
+const moodAdvices = {
+  happy: ["Keep enjoying your positive energy!", "Share your happiness with others."],
+  good: ["Maintain your good mood with a small activity you enjoy.", "Stay positive and keep smiling."],
+  neutral: ["Try a short walk to lift your mood.", "Do something fun to feel better."],
+  sad: ["Take a short break and breathe deeply.", "Talk to someone you trust."],
+  tired: ["Rest for a while to recharge your energy.", "Drink water and relax for 10 minutes."]
+};
+
+// نصائح حسب النوم
+const sleepAdvices = {
+  "3": ["Try to take a short nap if possible.", "Avoid caffeine and rest your eyes."],
+  "5": ["Go to bed earlier tonight.", "Do light stretching to stay alert."],
+  "7": ["Keep your sleep routine consistent.", "You’re in a healthy range, stay mindful."],
+  "9": ["Good job! Ensure deep sleep quality.", "Avoid staying up late tonight."]
+};
+
+// نصائح حسب التركيز
+const focusAdvices = {
+  low: ["Divide tasks into smaller steps.", "Take short breaks to regain focus."],
+  medium: ["Use Pomodoro technique for better focus.", "Prioritize tasks by importance."],
+  high: ["Keep up the momentum!", "Track your progress and reward yourself."]
+};
+
+analyzeBtn.addEventListener("click", () => {
+  const mood = document.getElementById("mood").value;
+  const sleep = document.getElementById("sleep").value;
+  const focus = document.getElementById("focus").value;
+
+  if (!mood || !sleep || !focus) {
+    alert("Please select all options!");
+    return;
+  }
+
+  // تحليل الضغط النفسي
+  let stress = "Low Stress";
+  let stressReason = "";
+  if (mood === "sad" || mood === "tired") {
+    stress = "High Stress";
+    stressReason = "due to your mood and low energy";
+  } else if (mood === "neutral") {
+    stress = "Moderate Stress";
+    stressReason = "due to your neutral mood";
+  }
+
+  // تحليل التركيز
+  let focusLevel = "High Focus";
+  let focusReason = "";
+  if (focus === "low" || sleep <= 5) {
+    focusLevel = "Low Focus";
+    focusReason = "try dividing tasks into smaller steps and take breaks";
+  } else if (focus === "medium" || sleep === "7") {
+    focusLevel = "Medium Focus";
+    focusReason = "use Pomodoro technique or prioritize tasks";
+  }
+
+  // تحليل الطاقة
+  let energyLevel = "High";
+  if (sleep <= 5 || mood === "tired") energyLevel = "Low";
+  else if (sleep === "7" || mood === "neutral") energyLevel = "Medium";
+
+  // اختيار نصيحة عشوائية من كل نوع
+  const randomMoodAdvice = moodAdvices[mood][Math.floor(Math.random() * moodAdvices[mood].length)];
+  const randomSleepAdvice = sleepAdvices[sleep][Math.floor(Math.random() * sleepAdvices[sleep].length)];
+  const randomFocusAdvice = focusAdvices[focus][Math.floor(Math.random() * focusAdvices[focus].length)];
+
+  // دمج النصائح
+  const combinedAdvice = `${randomMoodAdvice} ${randomSleepAdvice} ${randomFocusAdvice}`;
+
+  // تغيير لون الخلفية حسب مستوى التوتر
+  if (stress === "Low Stress") resultDiv.style.background = "#d4edda";       // أخضر فاتح
+  else if (stress === "Moderate Stress") resultDiv.style.background = "#fff3cd"; // أصفر فاتح
+  else resultDiv.style.background = "#f8d7da";                                // أحمر فاتح
+
+  // عرض النتائج
+  resultDiv.innerHTML = `<b>Mind Status</b><br>⚠️ ${stress} (${stressReason})<br>⚡ ${focusLevel} (${focusReason})<br>🔋 Energy Level: ${energyLevel}`;
+  adviceDiv.innerHTML = `<b>Tip:</b> ${combinedAdvice}`;
+
+  resultDiv.style.display = "block";
+  adviceDiv.style.display = "block";
+  quoteDiv.style.display = "block";
+});
+</script>
+
+</body>
+</html>
+
